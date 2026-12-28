@@ -1,0 +1,25 @@
+name: Bilder laden
+on: workflow_dispatch
+permissions:
+  contents: write
+  pages: write
+jobs:
+  bilder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow requests
+      - run: python bilder.py
+      - name: Speichern
+        run: |
+          git config user.name wallora-bot
+          git config user.email bot@users.noreply.github.com
+          git add img data.json
+          git commit -m "Bilder" || true
+          git push
+      - name: Seite neu bauen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/$GITHUB_REPOSITORY/pages/builds || true
+      - name: Pruefen
+        run: python bilder.py check
